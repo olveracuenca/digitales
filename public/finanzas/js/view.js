@@ -724,10 +724,15 @@ class View {
     const tbody = document.getElementById('transactionsTableBody');
     const noMsg = document.getElementById('noTransactionsMsg');
     const catFilter = document.getElementById('filterCategory')?.value || 'ALL';
+    const monthFilter = document.getElementById('filterBitacoraMonth')?.value || '';
 
     if (!tbody) return;
     tbody.innerHTML = '';
-    const filtered = (appState.transactions || []).filter(t => catFilter === 'ALL' || t.categoria === catFilter);
+    const filtered = (appState.transactions || []).filter(t => {
+      const matchCat = catFilter === 'ALL' || t.categoria === catFilter;
+      const matchMonth = monthFilter === '' || (t.fecha && t.fecha.startsWith(monthFilter));
+      return matchCat && matchMonth;
+    });
 
     if (filtered.length === 0) {
       if (noMsg) noMsg.classList.remove('hidden');
@@ -1091,6 +1096,7 @@ class View {
     const noMsg = document.getElementById('noCajitaMovementsMsg');
     const filterCajita = document.getElementById('filterCajitaSelect')?.value || 'ALL';
     const filterTipo = document.getElementById('filterCajitaTipo')?.value || 'ALL';
+    const filterMonth = document.getElementById('filterCajitaMonth')?.value || '';
 
     if (!tbody) return;
     tbody.innerHTML = '';
@@ -1101,6 +1107,9 @@ class View {
     }
     if (filterTipo !== 'ALL') {
       filtered = filtered.filter(m => m.tipo === filterTipo);
+    }
+    if (filterMonth !== '') {
+      filtered = filtered.filter(m => m.fecha && m.fecha.startsWith(filterMonth));
     }
 
     if (filtered.length === 0) {

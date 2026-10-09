@@ -307,6 +307,17 @@ class Controller {
     if (trForm) trForm.addEventListener('submit', (e) => this.handleSaveCajitaTransfer(e));
 
     // Filters
+    const nowFilter = new Date();
+    const currentMonthStr = `${nowFilter.getFullYear()}-${String(nowFilter.getMonth() + 1).padStart(2, '0')}`;
+
+    const filterBitacoraMonth = document.getElementById('filterBitacoraMonth');
+    if (filterBitacoraMonth) {
+      filterBitacoraMonth.value = currentMonthStr;
+      filterBitacoraMonth.addEventListener('change', () => {
+        this.view.renderTransactions(this.model.appState, this.handleDeleteTransaction.bind(this));
+      });
+    }
+
     const filterCat = document.getElementById('filterCategory');
     if (filterCat) {
       filterCat.addEventListener('change', () => {
@@ -320,6 +331,14 @@ class Controller {
         const weeks = this.model.generate52Weeks();
         const currIdx = this.model.getCurrentWeekIndex();
         this.view.renderWeeks(weeks, currIdx, this.model.appState, this.handleTogglePayment.bind(this));
+      });
+    }
+
+    const filterCajitaMonth = document.getElementById('filterCajitaMonth');
+    if (filterCajitaMonth) {
+      filterCajitaMonth.value = currentMonthStr;
+      filterCajitaMonth.addEventListener('change', () => {
+        this.view.renderCajitasMovementsTable(this.model.getCajitaMovements(), this.handleDeleteCajitaMovement.bind(this));
       });
     }
 
