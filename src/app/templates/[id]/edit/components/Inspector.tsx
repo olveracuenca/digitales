@@ -318,6 +318,78 @@ export default function Inspector({
                 className={styles.rangeSlider}
               />
             </div>
+
+            <div className={styles.fieldGroup}>
+              <label>Posición de Textos en Portada</label>
+              {[
+                { label: 'Etiqueta Superior', posKey: 'badgePos', offsetKey: 'badgeOffset' },
+                { label: 'Título Principal', posKey: 'titlePos', offsetKey: 'titleOffset' },
+                { label: 'Subtítulo / Nombres', posKey: 'subtitlePos', offsetKey: 'subtitleOffset' },
+              ].map(({ label, posKey, offsetKey }) => {
+                const currentPos = sData[posKey] || 'bottom';
+                const currentOffset = sData[offsetKey] ?? 0;
+                return (
+                  <div key={posKey} className={styles.posControlBox}>
+                    <div className={styles.posControlHeader}>
+                      <span>{label}</span>
+                      <span>{currentOffset > 0 ? `+${currentOffset}px` : `${currentOffset}px`}</span>
+                    </div>
+                    <div className={styles.posPresetRow}>
+                      {[
+                        { text: 'Arriba', val: 'top' },
+                        { text: 'Centro', val: 'center' },
+                        { text: 'Abajo', val: 'bottom' },
+                      ].map((preset) => (
+                        <button
+                          key={preset.val}
+                          type="button"
+                          onClick={() => onUpdateSectionData(id, posKey, preset.val)}
+                          className={`${styles.posPresetBtn} ${currentPos === preset.val ? styles.activeChoice : ''}`}
+                        >
+                          {preset.text}
+                        </button>
+                      ))}
+                    </div>
+                    <input
+                      type="range"
+                      min="-60"
+                      max="60"
+                      step="2"
+                      value={currentOffset}
+                      onChange={(e) => onUpdateSectionData(id, offsetKey, parseInt(e.target.value, 10))}
+                      className={styles.rangeSlider}
+                      title="Ajuste fino arriba/abajo"
+                    />
+                  </div>
+                );
+              })}
+
+              {(sData.badgePos || sData.titlePos || sData.subtitlePos || sData.badgeOffset || sData.titleOffset || sData.subtitleOffset) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUpdateSection(id, {
+                      data: {
+                        ...sData,
+                        badgePos: undefined,
+                        titlePos: undefined,
+                        subtitlePos: undefined,
+                        badgeOffset: undefined,
+                        titleOffset: undefined,
+                        subtitleOffset: undefined,
+                        badgeY: undefined,
+                        titleY: undefined,
+                        subtitleY: undefined,
+                      },
+                    });
+                  }}
+                  className={styles.secondaryActionBtn}
+                  style={{ width: '100%', marginTop: '0.25rem' }}
+                >
+                  Restablecer posiciones por defecto
+                </button>
+              )}
+            </div>
           </div>
         )}
 

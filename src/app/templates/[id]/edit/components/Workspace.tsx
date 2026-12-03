@@ -68,7 +68,53 @@ export default function Workspace({
     const { type, data: sData } = section;
 
     switch (type) {
-      case 'hero':
+      case 'hero': {
+        const badgePos = sData.badgePos || 'bottom';
+        const titlePos = sData.titlePos || 'bottom';
+        const subtitlePos = sData.subtitlePos || 'bottom';
+        const hasTopText = badgePos === 'top' || titlePos === 'top' || subtitlePos === 'top';
+        const darkness = sData.overlayDarkness !== undefined ? sData.overlayDarkness : 0.65;
+
+        const renderHeroZone = (zone: 'top' | 'center' | 'bottom') => (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            {badgePos === zone && sData.badgeText && (
+              <span
+                className={styles.simBadgeText}
+                style={{
+                  transform: sData.badgeOffset ? `translateY(${sData.badgeOffset}px)` : undefined,
+                  textShadow: '0 2px 8px rgba(0,0,0,0.45)',
+                }}
+              >
+                {sData.badgeText}
+              </span>
+            )}
+            {titlePos === zone && (
+              <h1
+                className={styles.simTitle}
+                style={{
+                  fontFamily: data.design.titleFont || data.design.font,
+                  transform: sData.titleOffset ? `translateY(${sData.titleOffset}px)` : undefined,
+                  textShadow: '0 2px 12px rgba(0,0,0,0.45)',
+                }}
+              >
+                {sData.title || data.title}
+              </h1>
+            )}
+            {subtitlePos === zone && (
+              <p
+                className={styles.simSubtitle}
+                style={{
+                  fontFamily: data.design.font,
+                  transform: sData.subtitleOffset ? `translateY(${sData.subtitleOffset}px)` : undefined,
+                  textShadow: '0 2px 8px rgba(0,0,0,0.45)',
+                }}
+              >
+                {sData.subtitle || data.subtitle}
+              </p>
+            )}
+          </div>
+        );
+
         return (
           <div 
             className={styles.simHero} 
@@ -79,27 +125,24 @@ export default function Workspace({
             <div 
               className={styles.simHeroOverlay}
               style={{
-                background: `linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,${sData.overlayDarkness !== undefined ? sData.overlayDarkness : 0.65}))`
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                padding: '2.5rem 1.5rem 1.75rem 1.5rem',
+                background: hasTopText
+                  ? `linear-gradient(to bottom, rgba(0,0,0,${Math.min(0.75, darkness * 0.85)}), rgba(0,0,0,0.15) 45%, rgba(0,0,0,${darkness}))`
+                  : `linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,${darkness}))`,
               }}
             >
-              {sData.badgeText && (
-                <span className={styles.simBadgeText}>{sData.badgeText}</span>
-              )}
-              <h1 
-                className={styles.simTitle} 
-                style={{ fontFamily: data.design.titleFont || data.design.font }}
-              >
-                {sData.title || data.title}
-              </h1>
-              <p 
-                className={styles.simSubtitle}
-                style={{ fontFamily: data.design.font }}
-              >
-                {sData.subtitle || data.subtitle}
-              </p>
+              {renderHeroZone('top')}
+              {renderHeroZone('center')}
+              {renderHeroZone('bottom')}
             </div>
           </div>
         );
+      }
 
       case 'quote':
         return (
