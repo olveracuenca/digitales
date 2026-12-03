@@ -123,8 +123,12 @@ export default function Inspector({
   // Subir fotos para carrusel específico de la sección
   const handleSectionCarouselUpload = (res: any) => {
     if (res?.info?.secure_url) {
-      const current = Array.isArray(sData.photos) ? sData.photos : [];
-      onUpdateSectionData(id, 'photos', [...current, res.info.secure_url]);
+      const url = res.info.secure_url;
+      onUpdateSectionData(id, 'photos', (prev: any) => {
+        const current = Array.isArray(prev) ? prev : [];
+        if (current.includes(url)) return current;
+        return [...current, url];
+      });
     }
   };
 
@@ -491,6 +495,7 @@ export default function Inspector({
             <div className={styles.fieldGroup}>
               <label>Subir Fotos a la Galería</label>
               <CldUploadWidget 
+                key={`carousel-upload-${id}`}
                 signatureEndpoint="/api/cloudinary" 
                 onSuccess={handleSectionCarouselUpload}
                 options={{ multiple: true }}
@@ -511,8 +516,10 @@ export default function Inspector({
                       type="button" 
                       className={styles.photoThumbDeleteBtn}
                       onClick={() => {
-                        const next = (sData.photos || []).filter((_: any, i: number) => i !== pIdx);
-                        onUpdateSectionData(id, 'photos', next);
+                        onUpdateSectionData(id, 'photos', (prev: any) => {
+                          const current = Array.isArray(prev) ? prev : [];
+                          return current.filter((_: any, i: number) => i !== pIdx);
+                        });
                       }}
                       title="Eliminar foto"
                     >

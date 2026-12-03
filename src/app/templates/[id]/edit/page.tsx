@@ -36,8 +36,13 @@ export default function TemplateEditor({ params }: { params: Promise<{ id: strin
 
   // Gestor de Historial (Deshacer / Rehacer)
   const historyRef = useRef<HistoryManager>(new HistoryManager(data));
+  const dataRef = useRef<TemplateData>(data);
   const [canUndo, setCanUndo] = useState<boolean>(false);
   const [canRedo, setCanRedo] = useState<boolean>(false);
+
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
 
   const updateHistoryStatus = useCallback(() => {
     setCanUndo(historyRef.current.canUndo());
@@ -46,6 +51,7 @@ export default function TemplateEditor({ params }: { params: Promise<{ id: strin
 
   // Registrar un cambio en el historial
   const recordChange = useCallback((newData: TemplateData) => {
+    dataRef.current = newData;
     historyRef.current.record(newData);
     setData(newData);
     setHasUnsavedChanges(true);
@@ -209,21 +215,23 @@ export default function TemplateEditor({ params }: { params: Promise<{ id: strin
 
   // 8. Actualizar payload interno de una sección (datos específicos)
   const handleUpdateSectionData = useCallback((sectionId: string, key: string, value: any) => {
-    const newSections = data.sections.map(s => {
+    const currentData = dataRef.current;
+    const newSections = currentData.sections.map(s => {
       if (s.id === sectionId) {
+        const nextValue = typeof value === 'function' ? value(s.data[key]) : value;
         return {
           ...s,
           data: {
             ...s.data,
-            [key]: value,
+            [key]: nextValue,
           }
         };
       }
       return s;
     });
-    const newData: TemplateData = { ...data, sections: newSections };
+    const newData: TemplateData = { ...currentData, sections: newSections };
     recordChange(newData);
-  }, [data, recordChange]);
+  }, [recordChange]);
 
   // =========================================================================
   // GESTIÓN DE DISEÑO GLOBAL Y METADATOS
@@ -272,22 +280,24 @@ export default function TemplateEditor({ params }: { params: Promise<{ id: strin
   // =========================================================================
 
   const handleUndo = useCallback(() => {
-    const prevState = historyRef.current.undo(data);
+    const prevState = historyRef.current.undo(dataRef.current);
     if (prevState) {
+      dataRef.current = prevState;
       setData(prevState);
       updateHistoryStatus();
       setHasUnsavedChanges(true);
     }
-  }, [data, updateHistoryStatus]);
+  }, [updateHistoryStatus]);
 
   const handleRedo = useCallback(() => {
-    const nextState = historyRef.current.redo(data);
+    const nextState = historyRef.current.redo(dataRef.current);
     if (nextState) {
+      dataRef.current = nextState;
       setData(nextState);
       updateHistoryStatus();
       setHasUnsavedChanges(true);
     }
-  }, [data, updateHistoryStatus]);
+  }, [updateHistoryStatus]);
 
   // Atajos de teclado: Ctrl+Z (Undo), Ctrl+Y (Redo), Ctrl+S (Save), Del (Eliminar sección)
   useEffect(() => {
