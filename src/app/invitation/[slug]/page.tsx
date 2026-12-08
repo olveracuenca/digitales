@@ -8,6 +8,7 @@ import AudioPlayer from "@/components/AudioPlayer";
 import Countdown from "@/components/Countdown";
 import AnimatedSection from "@/components/AnimatedSection";
 import SafeIcon from "@/components/SafeIcon";
+import { isVideoUrl } from "@/lib/media";
 import { MapPin, MessageCircle } from "lucide-react";
 import RsvpForm from "@/components/RsvpForm";
 
@@ -337,13 +338,26 @@ export default async function PublicInvitation({
                 </AnimatedSection>
               );
 
-            case 'photoFrame':
+            case 'photoFrame': {
+              const mediaUrl = sData.photoUrl || 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800';
+              const isVideo = isVideoUrl(mediaUrl);
               return (
                 <AnimatedSection key={section.id || idx} direction="up">
                   <div className={styles.simSectionPadded}>
                     <div className={`${styles.simPhotoFrame} ${styles['frame_' + (sData.shape || 'polaroid')]}`}>
                       <div className={styles.simPhotoContainer}>
-                        <img src={sData.photoUrl || 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800'} alt="Foto" />
+                        {isVideo ? (
+                          <video
+                            src={mediaUrl}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            controls
+                          />
+                        ) : (
+                          <img src={mediaUrl} alt="Foto" />
+                        )}
                       </div>
                       {sData.caption && (
                         <p className={styles.simPhotoCaption} style={{ fontFamily: data.design?.titleFont || data.design?.font }}>
@@ -354,6 +368,7 @@ export default async function PublicInvitation({
                   </div>
                 </AnimatedSection>
               );
+            }
 
             case 'location':
             case 'secondaryLocation':

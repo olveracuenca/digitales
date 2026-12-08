@@ -608,14 +608,15 @@ export default function Inspector({
         {type === 'photoFrame' && (
           <div className={styles.sectionFields}>
             <div className={styles.fieldGroup}>
-              <label>Foto Destacada</label>
+              <label>Foto o Video Destacado</label>
               <CldUploadWidget 
                 signatureEndpoint="/api/cloudinary" 
                 onSuccess={(res) => handleSectionPhotoUpload(res, 'photoUrl')}
+                options={{ resourceType: 'auto' }}
               >
                 {({ open }) => (
                   <button type="button" onClick={() => open()} className={styles.secondaryActionBtn} style={{ width: '100%', marginBottom: '0.5rem' }}>
-                    <ImageIcon size={15} style={{ marginRight: '0.5rem' }} /> Subir Foto
+                    <ImageIcon size={15} style={{ marginRight: '0.5rem' }} /> Subir Foto o Video
                   </button>
                 )}
               </CldUploadWidget>
